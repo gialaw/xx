@@ -255,6 +255,8 @@ function opponentComment() {
 }
 
 function createEngine() {
+  
+function createEngine() {
   engineReady = false;
   thinking = false;
 
@@ -266,6 +268,7 @@ function createEngine() {
         return "${base}" + path;
       }
     };
+
     importScripts("${base}stockfish-19-lite-single.js");
   `;
 
@@ -273,7 +276,8 @@ function createEngine() {
     type: "application/javascript"
   });
 
-  engine = new Worker(URL.createObjectURL(blob));
+  const workerURL = URL.createObjectURL(blob);
+  engine = new Worker(workerURL);
 
   engine.onmessage = function(event) {
     const message = String(event.data);
@@ -284,7 +288,10 @@ function createEngine() {
 
     if (message === "readyok") {
       engineReady = true;
-      if (pendingMove) makeEngineMove();
+
+      if (pendingMove) {
+        makeEngineMove();
+      }
     }
 
     if (message.startsWith("bestmove")) {
@@ -298,6 +305,30 @@ function createEngine() {
       if (!moveText || moveText === "(none)") {
         finishGame();
         return;
+      }
+
+      game.move({
+        from: moveText.substring(0, 2),
+        to: moveText.substring(2, 4),
+        promotion: moveText.substring(4, 5) || "q"
+      });
+
+      renderBoard();
+
+      if (game.game_over()) {
+        finishGame();
+      } else {
+        say(opponentComment());
+      }
+    }
+  };
+
+  engine.onerror = function(error) {
+    console.error("Stockfish loading error:", error);
+    say("Diddy couldn't load. Check the browser console.");
+  };
+
+  engine.postMessage("uci");
       }
 
       game.move({
