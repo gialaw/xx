@@ -4,18 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff0f6">
-<title>Diddy Pink Chess</title>
+<title>Diddy Chess</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
-:root {
-  --light: #ffe7f1;
-  --dark: #f28db8;
-  --pink: #e86ca4;
-  --ink: #9f3e6d;
-  --line: #f6c9dc;
-}
-
 * {
   box-sizing: border-box;
   font-family: Arial, sans-serif;
@@ -25,458 +18,368 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(145deg, #fff9fc, #ffedf5);
+  background: #fff0f6;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 18px 12px;
-  color: var(--ink);
+  align-items: center;
+  padding: 18px;
 }
 
-main {
-  width: min(100%, 560px);
-}
-
-.panel {
-  background: #ffffffdf;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 13px;
-  box-shadow: 0 12px 35px #d98eae20;
+.app {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
 }
 
 #board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
   width: 100%;
   aspect-ratio: 1;
-  border: 5px solid #f8c4da;
-  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border: 5px solid #f4a6c5;
+  border-radius: 9px;
   overflow: hidden;
-  touch-action: manipulation;
 }
 
 .square {
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  position: relative;
   cursor: pointer;
-  line-height: 1;
+  position: relative;
 }
 
-.light { background: var(--light); }
-.dark { background: var(--dark); }
+.light { background: #ffe1ed; }
+.dark { background: #f5a8c7; }
 
-.selected {
-  box-shadow: inset 0 0 0 4px #fff5a8;
+.square.selected {
+  background: #ff8fba;
 }
 
-.legal::after {
+.square.legal::after {
   content: "";
-  position: absolute;
-  width: 22%;
-  height: 22%;
+  width: 25%;
+  height: 25%;
   border-radius: 50%;
-  background: #b83d78a8;
-}
-
-.capture::after {
-  content: "";
+  background: #d65d91;
+  opacity: .55;
   position: absolute;
-  inset: 4px;
-  border: 3px solid #b83d78a8;
-  border-radius: 50%;
 }
 
 .piece {
-  z-index: 1;
-  font-family: Arial, sans-serif;
-  font-size: clamp(29px, 8vw, 55px);
+  font-size: clamp(27px, 8vw, 48px);
   line-height: 1;
-  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+  cursor: pointer;
 }
 
 .white-piece {
-  color: #ffb3d0;
-  text-shadow:
-    -1px -1px #b9477c,
-    1px 1px #b9477c,
-    0 2px #b9477c;
+  color: #ff62a1;
+  text-shadow: 1px 1px 1px #a43e6c;
 }
 
 .black-piece {
-  color: #d94f91;
-  text-shadow:
-    -1px -1px #fff1f7,
-    1px 1px #fff1f7,
-    0 2px #9f3e6d;
+  color: #a82f68;
+  text-shadow: 1px 1px 1px #fff;
 }
 
 .controls {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 9px;
+  margin-top: 17px;
 }
 
-.action, select {
-  min-height: 43px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff5fa;
-  color: var(--ink);
-  font-family: Arial, sans-serif;
-  font-size: 15px;
-  font-weight: normal;
+button, select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 5px;
+  border: 1px solid #ec91b6;
+  border-radius: 9px;
+  background: #ffd3e4;
+  color: #8f315c;
   cursor: pointer;
 }
 
-.primary {
-  flex: 1;
-  background: var(--pink);
-  color: white;
-  border-color: var(--pink);
+button:active {
+  background: #f6a8c8;
 }
 
-select {
-  flex: 1;
-  min-width: 0;
-}
-
-.comment {
-  text-align: center;
-  padding: 12px 5px 2px;
-  min-height: 43px;
+#commentary {
+  min-height: 24px;
+  margin-top: 15px;
+  color: #a34470;
   line-height: 1.4;
-  font-size: 15px;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: default;
-}
-
-@media (max-width: 380px) {
-  .controls {
-    gap: 5px;
-  }
-
-  .action, select {
-    padding: 9px 7px;
-  }
 }
 </style>
 </head>
 
 <body>
-<main>
-  <section class="panel">
-    <div id="board"></div>
+<div class="app">
+  <div id="board"></div>
 
-    <div class="controls">
-      <button class="action primary" id="new">New Game</button>
-      <button class="action" id="undo">Undo</button>
+  <div class="controls">
+    <button id="newGame">New Game</button>
+    <button id="undo">Undo</button>
+    <select id="difficulty" aria-label="Difficulty">
+      <option value="150">Easy</option>
+      <option value="350" selected>Medium</option>
+      <option value="700">Hard</option>
+      <option value="1200">Expert</option>
+    </select>
+  </div>
 
-      <select id="level" aria-label="Difficulty Level">
-        <option value="150">Difficulty: Easy</option>
-        <option value="300" selected>Difficulty: Medium</option>
-        <option value="600">Difficulty: Hard</option>
-        <option value="1000">Difficulty: Expert</option>
-      </select>
-    </div>
-
-    <div class="comment" id="comment">
-      Diddy is ready. Make your move.
-    </div>
-  </section>
-</main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <div id="commentary">Diddy is ready. Make your move.</div>
+</div>
 
 <script>
-(() => {
-  const game = new Chess();
+const game = new Chess();
 
-  const boardEl = document.getElementById("board");
-  const commentEl = document.getElementById("comment");
-  const undoBtn = document.getElementById("undo");
-  const levelEl = document.getElementById("level");
+const board = document.getElementById("board");
+const commentary = document.getElementById("commentary");
+const difficulty = document.getElementById("difficulty");
 
-  const engineURL =
-    "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js";
+const symbols = {
+  wp: "♙", wn: "♘", wb: "♗", wr: "♖", wq: "♕", wk: "♔",
+  bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚"
+};
 
-  const pieces = {
-    wk: "♔", wq: "♕", wr: "♖",
-    wb: "♗", wn: "♘", wp: "♙",
-    bk: "♚", bq: "♛", br: "♜",
-    bb: "♝", bn: "♞", bp: "♟"
-  };
+let selected = null;
+let legalMoves = [];
+let engine = null;
+let engineReady = false;
+let thinking = false;
+let pendingMove = false;
+let searchId = 0;
 
-  let selected = null;
-  let legalMoves = [];
-  let engine = null;
-  let engineReady = false;
-  let thinking = false;
-  let pendingMove = false;
+function say(text) {
+  commentary.textContent = text;
+}
 
-  function say(message) {
-    commentEl.textContent = message;
-  }
+function renderBoard() {
+  board.innerHTML = "";
 
-  function startEngine() {
-    engineReady = false;
-    engine = new Worker(engineURL);
+  const position = game.board();
 
-    engine.onmessage = event => {
-      const message = String(event.data);
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const squareName = "abcdefgh"[c] + (8 - r);
+      const piece = position[r][c];
 
-      if (message === "uciok") {
-        engine.postMessage("isready");
+      const square = document.createElement("div");
+      square.className = "square " + ((r + c) % 2 === 0 ? "light" : "dark");
+
+      if (selected === squareName) {
+        square.classList.add("selected");
       }
 
-      if (message === "readyok") {
-        engineReady = true;
-
-        if (pendingMove) {
-          pendingMove = false;
-          searchMove();
-        }
+      if (legalMoves.includes(squareName)) {
+        square.classList.add("legal");
       }
 
-      if (message.startsWith("bestmove")) {
-        const move = message.split(/\s+/)[1];
-
-        if (!thinking) return;
-
-        if (move && move !== "(none)") {
-          const result = game.move({
-            from: move.slice(0, 2),
-            to: move.slice(2, 4),
-            promotion: move[4] || "q"
-          });
-
-          if (result) {
-            say(computerComment());
-          }
-        }
-
-        thinking = false;
-        draw();
-
-        if (game.game_over()) {
-          finishGame();
-        }
+      if (piece) {
+        const span = document.createElement("span");
+        span.className = "piece " + (piece.color === "w" ? "white-piece" : "black-piece");
+        span.textContent = symbols[piece.color + piece.type];
+        square.appendChild(span);
       }
-    };
 
-    engine.onerror = () => {
-      thinking = false;
-      pendingMove = false;
-      say("Diddy needs a moment. Refresh the page to try again.");
-    };
-
-    engine.postMessage("uci");
-  }
-
-  function draw() {
-    boardEl.innerHTML = "";
-
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 8; col++) {
-        const square = "abcdefgh"[col] + (8 - row);
-        const piece = game.get(square);
-
-        const button = document.createElement("button");
-        button.className =
-          "square " + ((row + col) % 2 === 0 ? "light" : "dark");
-
-        if (selected === square) {
-          button.classList.add("selected");
-        }
-
-        const target = legalMoves.find(move => move.to === square);
-
-        if (target) {
-          button.classList.add(piece ? "capture" : "legal");
-        }
-
-        if (piece) {
-          const span = document.createElement("span");
-          span.className =
-            "piece " +
-            (piece.color === "w" ? "white-piece" : "black-piece");
-
-          span.textContent = pieces[piece.color + piece.type];
-          button.appendChild(span);
-        }
-
-        button.addEventListener("click", () => tap(square));
-        boardEl.appendChild(button);
-      }
+      square.addEventListener("click", () => clickSquare(squareName));
+      board.appendChild(square);
     }
-
-    undoBtn.disabled = game.history().length === 0;
   }
+}
 
-  function tap(square) {
-    if (thinking || game.game_over() || game.turn() !== "w") {
-      return;
-    }
+function clickSquare(square) {
+  if (game.game_over() || game.turn() !== "w" || thinking) return;
 
-    const piece = game.get(square);
+  const piece = game.get(square);
 
-    if (selected) {
-      const move = legalMoves.find(item => item.to === square);
-
-      if (move) {
-        makePlayerMove(selected, square);
-        return;
-      }
-    }
-
-    if (piece && piece.color === "w") {
-      selected = square;
-      legalMoves = game.moves({
-        square: square,
-        verbose: true
-      });
-    } else {
-      selected = null;
-      legalMoves = [];
-    }
-
-    draw();
-  }
-
-  function makePlayerMove(from, to) {
-    const result = game.move({
-      from: from,
-      to: to,
+  if (selected && legalMoves.includes(square)) {
+    const move = game.move({
+      from: selected,
+      to: square,
       promotion: "q"
     });
 
-    if (!result) return;
-
     selected = null;
     legalMoves = [];
+    renderBoard();
 
-    draw();
-    say(playerComment());
+    if (move) {
+      say(playerComment());
+      if (game.game_over()) {
+        finishGame();
+      } else {
+        pendingMove = true;
+        if (engineReady) makeEngineMove();
+      }
+    }
+    return;
+  }
 
-    if (game.game_over()) {
-      finishGame();
-      return;
+  if (piece && piece.color === "w") {
+    selected = square;
+    legalMoves = game.moves({ square, verbose: true }).map(m => m.to);
+  } else {
+    selected = null;
+    legalMoves = [];
+  }
+
+  renderBoard();
+}
+
+const playerLines = [
+  "Okay, that was a move. Diddy sees you.",
+  "Interesting. Let's see what happens next.",
+  "A bold choice. Diddy is calculating.",
+  "The board is getting interesting.",
+  "Diddy says: don't celebrate too early."
+];
+
+const opponentLines = [
+  "Diddy has entered the chat.",
+  "That's how you make an entrance.",
+  "Diddy is making business moves.",
+  "Calculated. Next question.",
+  "The board belongs to Diddy now."
+];
+
+function playerComment() {
+  return playerLines[Math.floor(Math.random() * playerLines.length)];
+}
+
+function opponentComment() {
+  return opponentLines[Math.floor(Math.random() * opponentLines.length)];
+}
+
+function createEngine() {
+  engineReady = false;
+  thinking = false;
+
+  const base = "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
+
+  const workerCode = `
+    var Module = {
+      locateFile: function(path) {
+        return "${base}" + path;
+      }
+    };
+    importScripts("${base}stockfish-19-lite-single.js");
+  `;
+
+  const blob = new Blob([workerCode], {
+    type: "application/javascript"
+  });
+
+  engine = new Worker(URL.createObjectURL(blob));
+
+  engine.onmessage = function(event) {
+    const message = String(event.data);
+
+    if (message === "uciok") {
+      engine.postMessage("isready");
     }
 
-    thinking = true;
-    pendingMove = true;
+    if (message === "readyok") {
+      engineReady = true;
+      if (pendingMove) makeEngineMove();
+    }
 
-    if (engineReady) {
+    if (message.startsWith("bestmove")) {
+      if (!thinking) return;
+
+      thinking = false;
       pendingMove = false;
-      searchMove();
+
+      const moveText = message.split(" ")[1];
+
+      if (!moveText || moveText === "(none)") {
+        finishGame();
+        return;
+      }
+
+      game.move({
+        from: moveText.substring(0, 2),
+        to: moveText.substring(2, 4),
+        promotion: moveText.substring(4, 5) || "q"
+      });
+
+      renderBoard();
+
+      if (game.game_over()) {
+        finishGame();
+      } else {
+        say(opponentComment());
+      }
     }
+  };
+
+  engine.onerror = function() {
+    say("Diddy couldn't load the chess engine. Refresh the page and try again.");
+  };
+
+  engine.postMessage("uci");
+}
+
+function makeEngineMove() {
+  if (!engineReady || !pendingMove || thinking) return;
+
+  thinking = true;
+  pendingMove = false;
+
+  searchId++;
+  const currentPosition = game.fen();
+
+  engine.postMessage("position fen " + currentPosition);
+  engine.postMessage("go movetime " + difficulty.value);
+}
+
+function finishGame() {
+  if (game.in_checkmate()) {
+    say(game.turn() === "w" ? "Checkmate. Diddy wins." : "Checkmate! You win!");
+  } else if (game.in_draw()) {
+    say("It's a draw. Diddy accepts.");
+  } else {
+    say("Game over.");
   }
+}
 
-  function searchMove() {
-    if (!thinking || game.game_over()) return;
+document.getElementById("newGame").addEventListener("click", () => {
+  game.reset();
+  selected = null;
+  legalMoves = [];
+  thinking = false;
+  pendingMove = false;
 
-    engine.postMessage("position fen " + game.fen());
+  if (engine) engine.postMessage("stop");
 
-    engine.postMessage(
-      "go movetime " + levelEl.value
-    );
-  }
+  renderBoard();
+  say("New game. Your move.");
+});
 
-  function playerComment() {
-    const lines = [
-      "Okay! That's a statement. The board is watching.",
-      "Big move! Somebody call the press.",
-      "I see the vision. Let's see where this goes.",
-      "You really thought you ate with that one.",
-      "The confidence is expensive. I respect it.",
-      "Now that's what I call making an entrance."
-    ];
+document.getElementById("undo").addEventListener("click", () => {
+  if (engine && thinking) engine.postMessage("stop");
 
-    return lines[Math.floor(Math.random() * lines.length)];
-  }
+  thinking = false;
+  pendingMove = false;
+  selected = null;
+  legalMoves = [];
 
-  function computerComment() {
-    const lines = [
-      "Please. I didn't come here to lose.",
-      "Another move, another headline.",
-      "The strategy is strategic. You're welcome.",
-      "I hope you brought your A-game.",
-      "And that's how you make an entrance.",
-      "The spotlight is still on me.",
-      "A little chess, a little show business."
-    ];
-
-    return lines[Math.floor(Math.random() * lines.length)];
-  }
-
-  function finishGame() {
-    if (game.in_checkmate()) {
-      say(
-        game.turn() === "w"
-          ? "Checkmate. Diddy takes the crown!"
-          : "CHECKMATE! You just stole the show!"
-      );
-    } else {
-      say("A draw! What a dramatic little match.");
-    }
-
-    draw();
-  }
-
-  function resetEngine() {
-    if (engine) {
-      engine.terminate();
-    }
-
-    thinking = false;
-    pendingMove = false;
-    startEngine();
-  }
-
-  document.getElementById("new").addEventListener("click", () => {
-    game.reset();
-    selected = null;
-    legalMoves = [];
-
-    resetEngine();
-
-    say("New game. Let's make some headlines.");
-    draw();
-  });
-
-  undoBtn.addEventListener("click", () => {
-    if (thinking) {
-      resetEngine();
-    }
-
-    if (game.history().length === 0) return;
-
+  if (game.turn() === "w" && game.history().length >= 2) {
     game.undo();
+    game.undo();
+  } else if (game.history().length > 0) {
+    game.undo();
+  }
 
-    if (game.turn() === "b") {
-      game.undo();
-    }
+  renderBoard();
+  say("Move undone. Your turn.");
+});
 
-    selected = null;
-    legalMoves = [];
-
-    say("A rewind. Your turn again.");
-    draw();
-  });
-
-  draw();
-  startEngine();
-})();
+renderBoard();
+createEngine();
 </script>
 </body>
 </html>
