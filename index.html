@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diddy Chess</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
@@ -47,7 +46,6 @@ body {
   justify-content: center;
   position: relative;
   cursor: pointer;
-  min-width: 0;
 }
 
 .light { background: #ffe1ed; }
@@ -109,7 +107,6 @@ button, select {
 
 <body>
 <div class="app">
-
   <div id="board"></div>
 
   <div class="controls">
@@ -124,7 +121,6 @@ button, select {
   </div>
 
   <div id="commentary">Diddy is ready. Make your move.</div>
-
 </div>
 
 <script>
@@ -135,8 +131,8 @@ const commentary = document.getElementById("commentary");
 const difficulty = document.getElementById("difficulty");
 
 const symbols = {
-  wp: "♙", wn: "♘", wb: "♗", wr: "♖", wq: "♕", wk: "♔",
-  bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚"
+  wp:"♙", wn:"♘", wb:"♗", wr:"♖", wq:"♕", wk:"♔",
+  bp:"♟", bn:"♞", bb:"♝", br:"♜", bq:"♛", bk:"♚"
 };
 
 let selected = null;
@@ -145,7 +141,7 @@ let engine = null;
 let engineReady = false;
 let thinking = false;
 let pendingMove = false;
-let workerURL = null;
+let gameNumber = 0;
 
 function say(message) {
   commentary.textContent = message;
@@ -157,20 +153,15 @@ function renderBoard() {
 
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      const name = "abcdefgh"[c] + (8 - r);
+      const name = "abcdefgh"[c] + (8-r);
       const piece = position[r][c];
 
       const square = document.createElement("div");
       square.className = "square " +
-        ((r + c) % 2 === 0 ? "light" : "dark");
+        ((r+c)%2 === 0 ? "light" : "dark");
 
-      if (selected === name) {
-        square.classList.add("selected");
-      }
-
-      if (legalMoves.includes(name)) {
-        square.classList.add("legal");
-      }
+      if (selected === name) square.classList.add("selected");
+      if (legalMoves.includes(name)) square.classList.add("legal");
 
       if (piece) {
         const span = document.createElement("span");
@@ -260,6 +251,9 @@ function clickSquare(square) {
 }
 
 function startEngine() {
+  gameNumber++;
+  const thisGame = gameNumber;
+
   engineReady = false;
   thinking = false;
   pendingMove = false;
@@ -269,88 +263,70 @@ function startEngine() {
     engine = null;
   }
 
-  if (workerURL) {
-    URL.revokeObjectURL(workerURL);
-    workerURL = null;
-  }
+  try {
+    engine = new Worker("./engine.js?v=2");
 
-  const base =
-    "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
+    engine.onmessage = function(event) {
+      if (thisGame !== gameNumber) return;
 
-  const workerCode = `
-    var Module = {
-      locateFile: function(path) {
-        return "${base}" + path;
-      }
-    };
+      const message = String(event.data);
 
-    importScripts("${base}stockfish-19-lite-single.js");
-  `;
-
-  const blob = new Blob(
-    [workerCode],
-    { type: "application/javascript" }
-  );
-
-  workerURL = URL.createObjectURL(blob);
-  engine = new Worker(workerURL);
-
-  engine.onmessage = function(event) {
-    const message = String(event.data);
-
-    if (message === "uciok") {
-      engine.postMessage("isready");
-      return;
-    }
-
-    if (message === "readyok") {
-      engineReady = true;
-
-      if (pendingMove) {
-        makeEngineMove();
-      }
-      return;
-    }
-
-    if (message.startsWith("bestmove")) {
-      if (!thinking) return;
-
-      thinking = false;
-
-      const moveText = message.split(" ")[1];
-
-      if (!moveText || moveText === "(none)") {
-        finishGame();
+      if (message === "uciok") {
+        engine.postMessage("isready");
         return;
       }
 
-      const move = game.move({
-        from: moveText.substring(0, 2),
-        to: moveText.substring(2, 4),
-        promotion: moveText.substring(4, 5) || "q"
-      });
+      if (message === "readyok") {
+        engineReady = true;
+        say("Diddy is ready. Make your move.");
 
-      renderBoard();
-
-      if (game.game_over()) {
-        finishGame();
-      } else if (move) {
-        say(randomLine(opponentLines));
+        if (pendingMove) makeEngineMove();
+        return;
       }
-    }
-  };
 
-  engine.onerror = function(error) {
-    console.error("Stockfish error:", error);
-    say("Diddy couldn't load the engine. Check the console.");
-  };
+      if (message.startsWith("bestmove")) {
+        if (!thinking) return;
 
-  engine.postMessage("uci");
+        thinking = false;
+
+        const moveText = message.split(" ")[1];
+
+        if (!moveText || moveText === "(none)") {
+          finishGame();
+          return;
+        }
+
+        const move = game.move({
+          from: moveText.substring(0, 2),
+          to: moveText.substring(2, 4),
+          promotion: moveText.substring(4, 5) || "q"
+        });
+
+        renderBoard();
+
+        if (game.game_over()) {
+          finishGame();
+        } else if (move) {
+          say(randomLine(opponentLines));
+        }
+      }
+    };
+
+    engine.onerror = function(error) {
+      console.error("Engine error:", error);
+      say("Engine failed to load. Check the browser console.");
+    };
+
+    engine.postMessage("uci");
+
+  } catch (error) {
+    console.error(error);
+    say("Couldn't start Diddy. Check the browser console.");
+  }
 }
 
 function makeEngineMove() {
   if (!engine || !engineReady || !pendingMove || thinking) return;
-
   if (game.game_over() || game.turn() !== "b") return;
 
   pendingMove = false;
@@ -367,13 +343,10 @@ document.getElementById("newGame").addEventListener("click", () => {
 
   startEngine();
   renderBoard();
-  say("New game. Your move.");
 });
 
 document.getElementById("undo").addEventListener("click", () => {
-  if (engine) {
-    engine.postMessage("stop");
-  }
+  if (engine && thinking) engine.postMessage("stop");
 
   thinking = false;
   pendingMove = false;
@@ -396,4 +369,3 @@ startEngine();
 </script>
 </body>
 </html>
-
