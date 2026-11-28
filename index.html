@@ -1,88 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff0f6">
-<title>DIDDY ♡ Pink Chess</title>
+<title>Diddy ♡ Pink Chess</title>
 
 <style>
 :root {
   --light: #ffe7f1;
   --dark: #f28db8;
-  --pink: #d94f91;
-  --ink: #74334f;
+  --pink: #e86ca4;
+  --ink: #9f3e6d;
   --line: #f6c9dc;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
 
 body {
   margin: 0;
-  background: linear-gradient(145deg,#fff9fc,#ffedf5);
+  min-height: 100vh;
+  background: linear-gradient(145deg, #fff9fc, #ffedf5);
   color: var(--ink);
-  font-family: system-ui, sans-serif;
 }
 
 main {
-  width: min(100%, 650px);
+  width: min(100%, 620px);
   margin: auto;
-  padding: 20px 14px 40px;
+  padding: 16px 12px;
 }
 
-header {
-  text-align: center;
-  padding: 12px 0 18px;
-}
-
-h1 {
-  margin: 0;
-  color: #d95791;
-  letter-spacing: .14em;
-  font-size: 42px;
-}
-
-.sub {
-  color: #a66d87;
-  font-size: 13px;
-}
-
-.panel {
+.board-frame {
+  padding: 10px;
   background: #ffffffdf;
   border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 15px;
-  margin-bottom: 14px;
+  border-radius: 20px;
   box-shadow: 0 12px 35px #d98eae20;
-}
-
-.topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-#status { font-weight: 750; font-size: 14px; }
-
-.pill {
-  font-size: 11px;
-  background: #fff0f6;
-  color: #c34f83;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-weight: 750;
 }
 
 #board {
   display: grid;
-  grid-template-columns: repeat(8,1fr);
+  grid-template-columns: repeat(8, 1fr);
   width: 100%;
   aspect-ratio: 1;
-  border: 5px solid #f8c4da;
-  border-radius: 13px;
+  border: 4px solid #f8c4da;
+  border-radius: 12px;
   overflow: hidden;
   touch-action: manipulation;
 }
@@ -93,29 +59,29 @@ h1 {
   display: grid;
   place-items: center;
   position: relative;
-  padding: 0;
   min-width: 0;
+  padding: 0;
   aspect-ratio: 1;
-  font-size: clamp(28px,8vw,58px);
-  line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .light { background: var(--light); }
 .dark { background: var(--dark); }
 
-.selected { box-shadow: inset 0 0 0 4px #fff8a8; }
+.selected {
+  box-shadow: inset 0 0 0 4px #fff8a8;
+}
 
-.legal:after {
+.legal::after {
   content: "";
   width: 22%;
   height: 22%;
   border-radius: 50%;
   background: #b83d78a8;
-  position: absolute;
 }
 
-.capture:after {
+.capture::after {
   content: "";
   position: absolute;
   inset: 4px;
@@ -123,121 +89,111 @@ h1 {
   border-radius: 50%;
 }
 
+.piece {
+  z-index: 1;
+  font-family: Arial, sans-serif;
+  font-size: clamp(29px, 8.2vw, 58px);
+  line-height: 1;
+  pointer-events: none;
+}
+
 .white-piece {
   color: #ffb3d0;
-  text-shadow: -1px -1px #b9477c,1px 1px #b9477c,0 2px #b9477c;
+  text-shadow: -1px -1px #b9477c, 1px 1px #b9477c, 0 2px #b9477c;
 }
 
 .black-piece {
   color: #d94f91;
-  text-shadow: -1px -1px #fff1f7,1px 1px #fff1f7,0 2px #9f3e6d;
-}
-
-.piece { z-index: 1; }
-
-.coords {
-  position: absolute;
-  font-size: 9px;
-  font-weight: 800;
-  left: 4px;
-  top: 3px;
-  color: #8c3d62;
+  text-shadow: -1px -1px #fff1f7, 1px 1px #fff1f7, 0 2px #9f3e6d;
 }
 
 .controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
   gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 13px;
-}
-
-button.action, select {
-  border: 1px solid var(--line);
-  background: #fff5fa;
-  color: #9f3e6d;
-  border-radius: 13px;
-  padding: 11px 13px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-button.primary {
-  background: #e86ca4;
-  color: white;
-  border-color: #e86ca4;
-  flex: 1;
-}
-
-button:disabled { opacity: .45; }
-
-.comment {
-  font-size: 14px;
-  line-height: 1.5;
-  min-height: 42px;
-}
-
-.comment strong { color: #d34e8b; }
-.small { font-size: 11px; color: #a66d87; }
-.moves { font-size: 12px; line-height: 1.8; max-height: 100px; overflow: auto; }
-footer { text-align: center; color: #b47a95; font-size: 11px; padding: 10px; }
-
-.promo {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
   margin-top: 10px;
 }
 
-.promo button { font-size: 25px; min-width: 48px; }
+.action, #level {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: #fff5fa;
+  color: #9f3e6d;
+  border-radius: 12px;
+  padding: 10px 7px;
+  font: 15px Arial, sans-serif;
+  text-align: center;
+}
+
+.primary {
+  background: var(--pink);
+  color: white;
+  border-color: var(--pink);
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#comment {
+  margin: 12px 2px 0;
+  min-height: 42px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff8fb;
+  color: #9f3e6d;
+  font: 15px Arial, sans-serif;
+  line-height: 1.4;
+  text-align: center;
+}
+
+#promotion {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#promotion[hidden] {
+  display: none;
+}
+
+#promotion button {
+  min-width: 48px;
+}
+
+@media (max-width: 380px) {
+  main { padding: 9px 7px; }
+  .board-frame { padding: 7px; }
+  .controls { gap: 5px; }
+  .action, #level { padding: 8px 3px; }
+}
 </style>
 </head>
 
 <body>
 <main>
-<header>
-  <h1>DIDDY</h1>
-  <div class="sub">♡ a little pink chess challenge ♡</div>
-</header>
+  <section class="board-frame">
+    <div id="board"></div>
 
-<section class="panel">
-  <div class="topline">
-    <div id="status">Your turn · White</div>
-    <div class="pill">STOCKFISH OPPONENT</div>
-  </div>
+    <div id="promotion" hidden></div>
 
-  <div id="board"></div>
-  <div id="promotion" class="promo" hidden></div>
+    <div class="controls">
+      <button class="action primary" id="new">New Game</button>
+      <button class="action" id="undo">Undo</button>
 
-  <div class="controls">
-    <button class="action primary" id="new">New game</button>
-    <button class="action" id="undo">Undo</button>
-    <select id="level" aria-label="Difficulty">
-      <option value="5">Easy</option>
-      <option value="10" selected>Medium</option>
-      <option value="15">Hard</option>
-      <option value="20">Very hard</option>
-    </select>
-  </div>
-</section>
+      <select id="level" aria-label="Difficulty">
+        <option value="250">Difficulty: Easy</option>
+        <option value="500" selected>Difficulty: Medium</option>
+        <option value="1000">Difficulty: Hard</option>
+        <option value="1800">Difficulty: Expert</option>
+      </select>
+    </div>
+  </section>
 
-<section class="panel">
-  <div class="topline">
-    <strong>DIDDY'S COMMENTARY</strong>
-    <span class="pill">LIVE</span>
-  </div>
-  <div class="comment" id="comment">
-    <strong>DIDDY:</strong> Welcome to the pink chessboard. Your move!
-  </div>
-  <p class="small">Powered by the Stockfish chess engine.</p>
-</section>
-
-<section class="panel">
-  <div class="topline"><strong>MOVE HISTORY</strong></div>
-  <div class="moves" id="moves">No moves yet.</div>
-</section>
-
-<footer>Made of pink squares, good moves, and a little chaos ♡</footer>
+  <div id="comment" aria-live="polite">Your move.</div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
@@ -245,15 +201,15 @@ footer { text-align: center; color: #b47a95; font-size: 11px; padding: 10px; }
 <script>
 (() => {
   const game = new Chess();
+
   const boardEl = document.getElementById('board');
-  const statusEl = document.getElementById('status');
   const commentEl = document.getElementById('comment');
-  const movesEl = document.getElementById('moves');
   const promoEl = document.getElementById('promotion');
+  const undoButton = document.getElementById('undo');
 
   const glyph = {
-    wk:'♔', wq:'♕', wr:'♖', wb:'♗', wn:'♘', wp:'♙',
-    bk:'♚', bq:'♛', br:'♜', bb:'♝', bn:'♞', bp:'♟'
+    wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
+    bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟'
   };
 
   let selected = null;
@@ -261,66 +217,63 @@ footer { text-align: center; color: #b47a95; font-size: 11px; padding: 10px; }
   let engine = null;
   let engineReady = false;
   let thinking = false;
+  let waitingForEngine = false;
+  let engineStopping = false;
+  let ignoreNextBestMove = false;
 
   function say(message) {
-    commentEl.innerHTML = '<strong>DIDDY:</strong> ' + message;
+    commentEl.textContent = message;
   }
 
-  function squareName(r,c) {
-    return 'abcdefgh'[c] + (8-r);
+  function squareName(r, c) {
+    return 'abcdefgh'[c] + (8 - r);
   }
 
   function draw() {
     boardEl.innerHTML = '';
 
-    for (let r=0; r<8; r++) {
-      for (let c=0; c<8; c++) {
-        const sq = squareName(r,c);
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = squareName(r, c);
         const piece = game.get(sq);
-        const button = document.createElement('button');
+        const cell = document.createElement('button');
 
-        button.className = 'square ' + ((r+c)%2===0 ? 'light' : 'dark');
+        cell.type = 'button';
+        cell.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
 
-        if (selected === sq) button.classList.add('selected');
+        if (selected === sq) {
+          cell.classList.add('selected');
+        }
 
         const target = legal.find(m => m.to === sq);
-        if (target) button.classList.add(piece ? 'capture' : 'legal');
 
-        if (c === 0) {
-          const coordinate = document.createElement('span');
-          coordinate.className = 'coords';
-          coordinate.textContent = 8-r;
-          button.append(coordinate);
+        if (target) {
+          cell.classList.add(piece ? 'capture' : 'legal');
         }
 
         if (piece) {
           const span = document.createElement('span');
-          span.className = 'piece ' + (piece.color === 'w' ? 'white-piece' : 'black-piece');
+          span.className = 'piece ' +
+            (piece.color === 'w' ? 'white-piece' : 'black-piece');
           span.textContent = glyph[piece.color + piece.type];
-          button.append(span);
+          cell.append(span);
         }
 
-        button.addEventListener('click', () => tap(sq));
-        boardEl.append(button);
+        cell.addEventListener('click', () => tap(sq));
+        boardEl.append(cell);
       }
     }
 
-    const history = game.history();
-
-    movesEl.textContent = history.length
-      ? history.map((m,i) => (i%2===0 ? Math.floor(i/2)+1+'. ' : '')+m).join('  ')
-      : 'No moves yet.';
-
-    statusEl.textContent = game.game_over()
-      ? (game.in_checkmate() ? 'Checkmate! ' + (game.turn()==='w' ? 'DIDDY' : 'You') + ' wins.' : 'Game over · Draw')
-      : thinking ? 'DIDDY is thinking…'
-      : (game.turn()==='w' ? 'Your turn' : 'DIDDY to move') + (game.in_check() ? ' · Check' : '');
-
-    document.getElementById('undo').disabled = history.length===0 || thinking;
+    undoButton.disabled = game.history().length === 0;
   }
 
   function tap(sq) {
-    if (thinking || game.game_over() || game.turn() !== 'w') return;
+    if (
+      thinking ||
+      engineStopping ||
+      game.game_over() ||
+      game.turn() !== 'w'
+    ) return;
 
     const piece = game.get(sq);
 
@@ -329,18 +282,18 @@ footer { text-align: center; color: #b47a95; font-size: 11px; padding: 10px; }
 
       if (move) {
         if (move.flags.includes('p')) {
-          choosePromotion(selected,sq);
+          choosePromotion(selected, sq);
           return;
         }
 
-        makePlayerMove(selected,sq);
+        makePlayerMove(selected, sq);
         return;
       }
     }
 
     if (piece && piece.color === 'w') {
       selected = sq;
-      legal = game.moves({square:sq,verbose:true});
+      legal = game.moves({ square: sq, verbose: true });
     } else {
       selected = null;
       legal = [];
@@ -349,176 +302,257 @@ footer { text-align: center; color: #b47a95; font-size: 11px; padding: 10px; }
     draw();
   }
 
-  function choosePromotion(from,to) {
+  function choosePromotion(from, to) {
     promoEl.hidden = false;
     promoEl.innerHTML = '';
 
-    [['q','♕'],['r','♖'],['b','♗'],['n','♘']].forEach(([p,g]) => {
-      const b = document.createElement('button');
-      b.className = 'action';
-      b.textContent = g;
-      b.onclick = () => {
+    [['q', '♕'], ['r', '♖'], ['b', '♗'], ['n', '♘']].forEach(([p, g]) => {
+      const button = document.createElement('button');
+
+      button.className = 'action';
+      button.type = 'button';
+      button.textContent = g;
+
+      button.onclick = () => {
         promoEl.hidden = true;
-        makePlayerMove(from,to,p);
+        makePlayerMove(from, to, p);
       };
-      promoEl.append(b);
+
+      promoEl.append(button);
     });
   }
 
-  function makePlayerMove(from,to,promotion) {
-    const result = game.move({from,to,promotion:promotion || 'q'});
+  function makePlayerMove(from, to, promotion) {
+    const result = game.move({
+      from,
+      to,
+      promotion: promotion || 'q'
+    });
+
     if (!result) return;
 
     selected = null;
     legal = [];
+    promoEl.hidden = true;
+
     draw();
     say(playerLine(result.san));
 
-    if (!game.game_over()) setTimeout(computerMove,250);
-    else finish();
+    if (!game.game_over()) {
+      computerMove();
+    } else {
+      finish();
+    }
   }
 
   function playerLine(san) {
     const lines = [
-      'Ooh, making moves! Let’s see what happens next.',
-      'Okay, I see the plan. The board is getting interesting.',
-      'A bold choice! DIDDY is taking notes.',
-      'That move has entered the chat.',
-      'You came to play chess today. Respect.'
+      'Okay, that entrance had some confidence. (' + san + ')',
+      'Big move energy. The board is watching. (' + san + ')',
+      'A bold decision. Let’s see if it pays off. (' + san + ')',
+      'The strategy meeting is officially in session. (' + san + ')',
+      'You made that move like you own the room. (' + san + ')',
+      'Now that’s how you make an entrance. (' + san + ')'
     ];
 
-    return lines[Math.floor(Math.random()*lines.length)] + ' ('+san+')';
+    return lines[Math.floor(Math.random() * lines.length)];
   }
 
   function computerLine(san) {
     const lines = [
-      'DIDDY has entered a move. Your turn!',
-      'A little strategy, a little sparkle. ('+san+')',
-      'The pink pieces are putting in work. ('+san+')',
-      'Not so fast! DIDDY has a response. ('+san+')',
-      'Ain’t no party like a DIDDY party! ('+san+')'
+      'Diddy makes a move. Your turn. (' + san + ')',
+      'The chessboard just got a little more dramatic. (' + san + ')',
+      'A little strategy, a little showmanship. (' + san + ')',
+      'Not so fast. Diddy has a response. (' + san + ')',
+      'Ain’t no party like a Diddy party! (' + san + ')',
+      'Diddy says the spotlight stays right here. (' + san + ')'
     ];
 
-    return lines[Math.floor(Math.random()*lines.length)];
+    return lines[Math.floor(Math.random() * lines.length)];
   }
 
   function finish() {
     if (game.in_checkmate()) {
-      say(game.turn()==='w'
-        ? 'Checkmate. DIDDY wins this round!'
-        : 'Checkmate! You defeated DIDDY. Iconic!');
+      say(game.turn() === 'w'
+        ? 'Checkmate. Diddy takes this round.'
+        : 'Checkmate! You got the win. Iconic!');
     } else {
-      say('That’s a draw! A very pink battle.');
+      say('A draw. Nobody leaves the pink carpet.');
     }
 
     draw();
   }
 
   function initEngine() {
-    const workerCode = `
-      var Module = {
-        locateFile: function(path) {
-          return "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/" + path;
-        }
-      };
-
-      importScripts(
-        "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-nnue-16-single.js"
-      );
-    `;
-
     try {
-      const blob = new Blob([workerCode], {type:'application/javascript'});
-      engine = new Worker(URL.createObjectURL(blob));
+      const engineBase =
+        'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/';
 
-      engine.onmessage = e => {
-        const msg = String(e.data);
+      const workerCode = `
+        var Module = {
+          locateFile: function(path) {
+            return "${engineBase}" + path;
+          }
+        };
 
-        if (msg === 'uciok') {
+        importScripts(
+          "${engineBase}stockfish-19-lite-single.js"
+        );
+      `;
+
+      const blob = new Blob(
+        [workerCode],
+        { type: 'application/javascript' }
+      );
+
+      const workerURL = URL.createObjectURL(blob);
+      engine = new Worker(workerURL);
+
+      engine.onmessage = event => {
+        const message = String(event.data);
+
+        if (message === 'uciok') {
           engine.postMessage('isready');
+          return;
         }
 
-        if (msg === 'readyok') {
+        if (message === 'readyok') {
           engineReady = true;
-          say('DIDDY is ready. Let’s play!');
+
+          if (waitingForEngine && game.turn() === 'b') {
+            waitingForEngine = false;
+            computerMove();
+          } else {
+            say('Your move.');
+          }
+
+          return;
         }
 
-        if (msg.startsWith('bestmove')) {
-          const uci = msg.split(/\s+/)[1];
+        if (message.startsWith('bestmove')) {
+          if (ignoreNextBestMove) {
+            ignoreNextBestMove = false;
+            engineStopping = false;
+            thinking = false;
+
+            if (waitingForEngine && game.turn() === 'b') {
+              waitingForEngine = false;
+              computerMove();
+            }
+
+            draw();
+            return;
+          }
+
+          if (!thinking) return;
+
+          const uci = message.trim().split(/\s+/)[1];
 
           if (uci && uci !== '(none)') {
             const result = game.move({
-              from:uci.slice(0,2),
-              to:uci.slice(2,4),
-              promotion:uci[4] || 'q'
+              from: uci.slice(0, 2),
+              to: uci.slice(2, 4),
+              promotion: uci[4] || 'q'
             });
 
-            if (result) say(computerLine(result.san));
+            if (result) {
+              say(computerLine(result.san));
+            }
           }
 
           thinking = false;
           draw();
 
-          if (game.game_over()) finish();
+          if (game.game_over()) {
+            finish();
+          }
         }
       };
 
       engine.onerror = () => {
         engineReady = false;
         thinking = false;
-        say('The chess engine could not load. Check your internet connection and refresh.');
+        say('Diddy could not load the chess engine. Please refresh.');
         draw();
       };
 
       engine.postMessage('uci');
-    } catch(e) {
-      say('Could not start the chess engine. Please refresh and try again.');
+
+    } catch (error) {
+      say('Diddy could not start the chess engine. Please refresh.');
     }
   }
 
   function computerMove() {
     if (game.game_over()) return;
 
-    if (!engineReady) {
-      say('DIDDY is still loading the chess engine. Please wait a moment.');
+    if (!engineReady || engineStopping) {
+      waitingForEngine = true;
+      say('Diddy is getting ready…');
       return;
     }
 
+    waitingForEngine = false;
     thinking = true;
+
     draw();
+
     engine.postMessage('position fen ' + game.fen());
-    engine.postMessage('go depth ' + document.getElementById('level').value);
+
+    const time = document.getElementById('level').value;
+    engine.postMessage('go movetime ' + time);
   }
 
   document.getElementById('new').onclick = () => {
+    if (thinking && engine) {
+      engine.postMessage('stop');
+      ignoreNextBestMove = true;
+      engineStopping = true;
+    }
+
     game.reset();
     selected = null;
     legal = [];
     thinking = false;
+    waitingForEngine = false;
     promoEl.hidden = true;
 
-    if (engine) engine.postMessage('stop');
-
-    say('New game! Ain’t no party like a DIDDY party. You move first.');
+    say('Fresh board. You have the first move.');
     draw();
   };
 
-  document.getElementById('undo').onclick = () => {
-    if (thinking) return;
+  undoButton.onclick = () => {
+    if (!game.history().length) return;
 
-    game.undo();
+    if (thinking && engine) {
+      engine.postMessage('stop');
+      ignoreNextBestMove = true;
+      engineStopping = true;
+      thinking = false;
 
-    if (game.turn() === 'b') game.undo();
+      // Diddy has not moved yet, so undo only your move.
+      game.undo();
+
+    } else if (game.turn() === 'w') {
+      // Both you and Diddy have moved.
+      game.undo();
+      if (game.history().length) game.undo();
+
+    } else {
+      // Only your move has happened.
+      game.undo();
+    }
 
     selected = null;
     legal = [];
+    waitingForEngine = false;
     promoEl.hidden = true;
-    say('A rewind! Your turn again.');
+
+    say('A rewind. Your move.');
     draw();
   };
 
   draw();
-  say('DIDDY is warming up the chess engine…');
   initEngine();
 })();
 </script>
